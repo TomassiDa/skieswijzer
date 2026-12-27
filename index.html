@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De Skieswijzer</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+@font-face{font-family:Smelt;src:url(smelt.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Jost;src:url(jost.woff2) format("woff2");font-weight:100 900}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#242527);--ink:light-dark(#3f4143,#f1f1f1);--pane:light-dark(#f0f0f0,#323436);--red:#e2231a;--hot:light-dark(#d01c14,#ff7b72);--grey:#4a4c4e;--off:light-dark(#cfd0d1,#5b5e61)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.42 Jost,"Trebuchet MS",sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Smelt,"Arial Black",sans-serif;font-weight:400;line-height:1.02;margin:0;text-transform:uppercase}
+h2{font-size:clamp(24px,4.6vw,46px)}p{margin:0}
+.w{max-width:1260px;margin:auto;padding-inline:10px}
+button{font:700 17px Jost,sans-serif;min-height:46px;border:0;border-radius:0;padding:8px 16px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body class="dicht">
+<style>
+#poort{position:fixed;inset:0;z-index:20;background:var(--grey);color:#fff;display:none;overflow:auto;padding:24px 16px}.dicht #poort{display:grid}.dicht{overflow:hidden}
+#poort>div{margin:auto;width:100%;max-width:560px}#poort h1{font-size:clamp(38px,11vw,72px);margin-bottom:24px}#poort h2{font-size:27px;margin-bottom:8px}
+#poort form,#wieben{background:var(--red);padding:24px}#poort form button,#wieben button{background:#fff;color:#b81710}
+#poort input,.fm input{width:100%;font:500 18px Jost,sans-serif;min-height:48px;padding:8px 12px;border:2px solid #85888b;border-radius:0;background:#fff;color:#3f4143}
+#poort form>div{display:flex;gap:8px;margin-top:14px}#poort form button{flex:none}#keus{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}#p-st{margin-top:14px;font-weight:600}
+input:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.hz{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hz li{background:var(--pane);padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.hz div{flex:1 1 240px}.hz a{color:var(--hot);font-weight:700;font-size:20px;overflow-wrap:anywhere;text-underline-offset:4px}.hz span{display:block;font-size:16px}.hz strong{font-size:24px;line-height:1.15}.hz strong span{font-weight:400}
+.hz button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--off)}.hz .ja{background:var(--red);color:#fff;box-shadow:none}.hz .vr{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600}.hz .vr p{flex:1 1 220px}.hz .leeg{padding:20px}
+.fm{display:grid;grid-template-columns:1fr 260px auto;gap:10px;align-items:end;margin-top:10px;background:var(--pane);padding:20px}.fm label{font-weight:600}.fm input{margin-top:4px;display:block}.fm button{background:var(--red);color:#fff;min-height:48px}.fm p{grid-column:1/-1;font-weight:600}.fm p:empty{display:none}
+@media(max-width:820px){.fm{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="poort" role="dialog" aria-modal="true" aria-label="Toegang tot De Skieswijzer"><div><h1>Skies<br>wijzer</h1>
+<form id="p-form"><h2>Stempas graag</h2><label for="p-code">Vul de groepscode in, of open de link uit de groepsapp.</label><div><input id="p-code" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Naar binnen</button></div></form>
+<div id="wieben" hidden><h2>Wie ben je?</h2><p>Dan weet het stembureau van wie de stemmen zijn.</p><div id="keus"></div></div><p id="p-st" role="status"></p></div></div>
+<style>
+.usp{list-style:none;margin:0;padding:0;background:var(--grey);color:#fff;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr}.usp li{padding:16px clamp(12px,2vw,28px);font-size:17px;font-weight:500;line-height:1.25}.usp li+li{border-left:1px solid #ffffff40}.usp b{display:block;font-size:clamp(24px,2.7vw,34px);line-height:1.1}
+@media(max-width:760px){.usp{grid-template-columns:1fr 1fr 1fr}.usp li:first-child{grid-column:1/-1;border-bottom:1px solid #ffffff40}.usp li:nth-child(2){border-left:0}}
+.hero{margin-top:10px;display:grid}.ph{grid-area:1/1;aspect-ratio:1.7;overflow:hidden;position:relative}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(#0f141c00 58%,#0f141cc9)}
+.ttl{grid-area:1/1;align-self:end;z-index:1;color:#fff;padding:0 clamp(16px,3vw,36px) clamp(14px,2.4vw,30px)}
+h1{font-size:clamp(38px,8.6vw,104px)}
+.box{background:var(--red);color:#fff;padding:24px clamp(16px,3vw,36px);display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;align-items:center}
+.box h2{font-size:27px;margin-bottom:8px}.who{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.who button{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}.who [aria-pressed=true]{background:#fff;color:#b81710}
+@media(max-width:940px){.ph{aspect-ratio:1.25}.ph img{object-position:50% 40%}}
+@media(max-width:600px){.ph{aspect-ratio:1}.box{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="w" id="kop"><div class="hero"><div class="ph"><img data-f="groep" alt="Selfie van vier vrienden op de piste, met de zon achter de bergen"></div>
+<div class="ttl"><h1>Skies<br>wijzer</h1></div>
+<ul class="usp"><li><b>20 t/m 24 maart</b>2027, met z’n vieren</li><li><b>2</b>stellen</li><li><b>9</b>kandidaten</li><li><b>3</b>stemmen per persoon</li></ul>
+<div class="box"><div><h2>Het stemhokje</h2><p>Kies je naam en tik daarna je drie favorieten aan.</p></div><div class="who" id="who" role="group" aria-label="Wie stemt er?"></div></div></div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;margin-top:10px}
+.t{position:relative;background:var(--pane);display:flex;flex-direction:column}
+.im{position:relative;height:300px;color:#fff}.im>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.im::after{content:"";position:absolute;inset:0;background:linear-gradient(#16202ed0,#16202e66 34%,#16202e00 62%)}
+.im div{position:absolute;z-index:1;top:18px;left:20px;right:14px}.im h3{font-size:clamp(24px,2.5vw,33px)}.im p{font-weight:600;margin-top:6px}
+.stk{position:absolute;z-index:2;right:8px;bottom:-16px;height:61%;width:auto;filter:drop-shadow(0 3px 5px #0006);transform:rotate(4deg);pointer-events:none}.t:nth-child(even) .stk{transform:rotate(-4deg)}
+.bd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px;flex:1}
+dl{margin:0;display:grid;gap:5px;font-weight:600}dl div{display:flex;justify-content:space-between;align-items:center}dd{margin:0;display:flex;gap:4px}
+dd i{width:0;height:0;border:9px solid transparent;border-top:0;border-bottom:15px solid var(--off)}dd i.on{border-bottom-color:var(--hot)}
+.ft{font-size:16px}.ln{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:auto}.ln a{color:var(--hot);font-weight:700;padding:9px 0;text-underline-offset:4px}.bd button{background:var(--grey);color:#fff}.bd button[aria-pressed=true]{background:var(--red)}
+.t.on{outline:5px solid var(--red);outline-offset:-5px}.t.on::after{content:"";position:absolute;z-index:2;right:0;top:0;border:34px solid var(--red);border-left-color:transparent;border-bottom-color:transparent}
+
+.nt{font-size:16px;padding:16px 10px 0;max-width:80ch}
+.t{grid-column:span 4}.t h3{font-size:clamp(22px,2.35vw,30px)}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.t.t:nth-child(n){grid-column:auto}.t.t h3{font-size:24px}.t.t:last-child{grid-column:span 2}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.t.t:last-child{grid-column:auto}.im{height:240px}.im h3{font-size:29px}}
+</style>
+<main id="home"><div class="w"><section class="grid" id="cards" aria-label="De negen kandidaten"></section>
+<p class="nt">Hoe slechter een gebied scoort op sneeuw, hoe harder de naam smelt. De scores zijn onze eigen inschatting, op basis van hoogte, pistes en recensies. Rijtijden komen uit Google Maps, vanaf Gorinchem en zonder pauzes of file.</p></div>
+
+<style>
+.res{background:var(--grey);color:#fff;margin-top:48px}.res .w{padding:44px 20px}
+.row{display:grid;grid-template-columns:130px 1fr;gap:4px 14px;align-items:center;margin-top:14px;font-weight:600}
+.sl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sl span{height:42px;background:#ffffff1f;display:grid;place-items:center;overflow:hidden;font-size:16px}.sl .v{background:var(--red)}
+.res>div>p{margin-top:22px;max-width:65ch}
+@media(max-width:600px){.row{grid-template-columns:1fr}.sl span{font-size:15px}}
+.out ul{columns:2 320px;column-gap:40px;padding:0;margin:20px 0 0;list-style:none}.out li{break-inside:avoid;padding:11px 0;border-bottom:1px solid var(--off)}.out.w{padding:44px 20px}.cr{font-size:15px;margin-top:28px}.cr a{color:inherit}
+</style>
+<section class="res"><div class="w"><h2>Exitpoll</h2><div id="board"></div>
+<p>Stemmen van alle telefoons komen hier vanzelf binnen. Tot de laatste stem binnen is, mag je nog van gedachten veranderen.</p></div></section>
+<section class="w out"><h2>Kiesdrempel niet gehaald</h2><ul>
+<li><b>Val Thorens.</b> 600 km piste en een dorp op 2.300 meter, maar ruim tien uur rijden.</li>
+<li><b>Val d'Isère / Tignes.</b> Skitechnisch top, met 10,5 uur wel de langste rit van allemaal.</li>
+<li><b>Alpe d'Huez.</b> Precies in onze week is daar Tomorrowland Winter. Bezwaar mag, mits gemotiveerd.</li>
+<li><b>Verbier.</b> Sportief skigebied, Zwitserse rekening.</li>
+<li><b>Livigno.</b> Hoog en sneeuwzeker. De snelste route gaat deels per autotrein.</li>
+<li><b>Obergurgl.</b> Prachtige sneeuw, om negen uur op één oor.</li>
+</ul><p class="cr">Foto’s van de gebieden via Wikimedia Commons, bijgesneden: <a href="https://commons.wikimedia.org/wiki/File:St_Anton_From_Above_%28152128913%29.jpeg">St. Anton</a> (Thomas K, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Silvretta_Arena_%E2%80%93_Ischgl_in_%C3%96sterreich_-_2.jpg">Ischgl</a> (Triplec85, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>), <a href="https://commons.wikimedia.org/wiki/File:Gefrorene-Wand-Spitzen_NW.JPG">Tux</a> (Svíčková, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), <a href="https://commons.wikimedia.org/wiki/File:S%C3%B6lden_%28425492955%29.jpg">Sölden</a> (/kallu, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Obertauern_Alps.jpg">Obertauern</a> (Petar Milošević, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), <a href="https://commons.wikimedia.org/wiki/File:K%C3%B6nigsleitenspitze6.jpg">Königsleiten</a> (Schlipstraeger, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Warth_Saloberkopf_Beschneiungsteich_Winter.jpg">Warth</a> (Herbert Heim, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Masnerkopf_top.jpg">Fiss-Ladis</a> (Danbu14, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Hinterglemm_valley_%288449215074%29.jpg">Saalbach</a> (Ian Gratton, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>).</p></section></main>
+<style>
+#det{padding-top:10px}#det .back{display:inline-block;font-weight:700;color:var(--ink);padding:10px;text-underline-offset:4px}
+.big{position:relative;color:#fff;height:clamp(300px,46vw,540px);overflow:hidden}.big img{width:100%;height:100%;object-fit:cover;display:block}
+.big::after{content:"";position:absolute;inset:0;background:linear-gradient(#0f141c00 40%,#0f141cd0)}
+.big div{position:absolute;z-index:1;left:clamp(16px,3vw,36px);right:16px;bottom:clamp(14px,2.4vw,28px)}.big h1{font-size:clamp(26px,7.4vw,100px);outline:0}.big p{font-size:20px;font-weight:600;margin-top:8px}
+.in{background:var(--red);color:#fff;padding:24px clamp(16px,3vw,36px);display:grid;grid-template-columns:1.7fr 1fr;gap:20px 40px;align-items:center}
+.in p{font-size:20px;max-width:62ch}.in div{display:grid;gap:8px}.in button,.in a{background:#fff;color:#b81710;font-weight:700;font-size:17px;text-align:center;text-decoration:none;padding:12px 16px;min-height:46px}
+.in a{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}.in [aria-pressed=true]{background:#3f4143;color:#fff}
+.sec{padding:40px 10px 0}.sec h2{margin-bottom:18px;font-size:clamp(23px,3.8vw,38px)}
+.du{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.du div,.rv li{background:var(--pane);padding:20px}.du h3{font:700 21px Jost,sans-serif;text-transform:none;margin-bottom:8px}
+.tr{display:flex;gap:4px;margin-bottom:12px}.tr i{width:0;height:0;border:11px solid transparent;border-top:0;border-bottom:18px solid var(--off)}.tr i.on{border-bottom-color:var(--hot)}
+.mp{margin:0}.mp img{display:block;width:100%;height:auto}.mp figcaption,.src{font-size:16px;margin-top:10px;max-width:80ch}.mp a,.src a{color:inherit}
+.rv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.rv b,.rv span{display:block}.rv p{margin-top:10px}.rv span{font-size:16px}
+.avg{font-size:20px;font-weight:600;margin-bottom:16px}.nx{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 24px;padding:36px 10px}.nx a{font-weight:700;color:var(--hot);padding:12px 0;text-underline-offset:4px}
+@media(max-width:820px){.in,.rv,.du{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="det" class="w" hidden></main>
+<style>footer img{display:block;width:100%;aspect-ratio:2.1;max-height:760px;object-fit:cover;object-position:50% 30%}body{padding-bottom:74px}@media(max-width:700px){footer img{aspect-ratio:1.5;object-position:44% 50%}}</style>
+<footer><img data-f="voet" alt="Vier vrienden achter een dj-tafel op een besneeuwd terras, handen in de lucht"></footer>
+
+<style>
+.bar{position:fixed;z-index:5;left:0;right:0;bottom:0;background:#fff;color:#3f4143;border-top:4px solid var(--red)}
+.bar .w{display:flex;align-items:center;gap:14px;padding-block:10px;padding-inline:16px;min-height:70px}
+.bar p{flex:1;font-weight:600;line-height:1.2}.pt{display:flex;gap:5px}.pt i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--red)}.pt i.on{background:var(--red)}
+.bar button{background:var(--red);color:#fff;flex:none}.bar button:disabled{background:#d9dadb;color:#5a5c5e;cursor:default}
+@media(max-width:600px){.bar p{font-size:16px}.bar .w{gap:10px;padding-inline:12px}.bar button{font-size:16px;padding-inline:12px}}
+</style>
+<div class="bar"><div class="w"><span class="pt" id="pt" aria-hidden="true"></span><p id="st" role="status"></p><button id="copy">Kopieer link</button></div></div>
+
+<script src="config.js"></script>
+<script>
+{
+const J=['Silvia','Gert-Jan','Femke','Tomas'],$=i=>document.getElementById(i);
+const wie={anton:'d',ischgl:'c',tux:'a',solden:'b',ober:'d',konig:'a',warth:'b',fiss:'d',saal:'c'};
+const alt={anton:'Piste boven St. Anton met uitzicht door het dal',ischgl:'Stoeltjeslift en besneeuwde rotsen in de Silvretta Arena bij Ischgl',tux:'Gletsjerpistes op de Gefrorene Wand bij Hintertux',solden:'Gondels boven de gletsjer bij Sölden',ober:'Obertauern onder besneeuwde bergen',konig:'Uitzicht boven de wolken vanaf de Königsleitenspitze',warth:'Stoeltjeslift en bergtoppen bij de Saloberkopf in Warth',fiss:'Pistes op de Masnerkopf in Serfaus-Fiss-Ladis',saal:'Uitzicht over het dal van Hinterglemm'};
+const W='https://www.wintersport.nl/',link={
+anton:[W+'dorpen/st_anton_am_arlberg','https://www.skiarlberg.at/en/st-anton/live-info/webcams'],
+ischgl:[W+'dorpen/ischgl','https://www.ischgl.com/de/reise-planen/webcams'],
+tux:[W+'skigebieden/hintertux','https://www.hintertuxergletscher.at/de/skifahren/skigebietsinfo/webcams/'],
+solden:[W+'dorpen/solden','https://www.soelden.com/de/live-infos/livecams'],
+ober:[W+'dorpen/obertauern','https://www.ski-obertauern.at/en/webcams'],
+konig:[W+'dorpen/koenigsleiten','https://www.zillertal-arena.nl/webcams'],
+warth:[W+'dorpen/warth','https://www.warth-schroecken.at/de/service/webcams-in-warth-schroecken.html'],
+fiss:[W+'dorpen/fiss','https://www.serfaus-fiss-ladis.at/de/live-info/webcams'],
+saal:[W+'dorpen/saalbach','https://www.saalbach.com/en/live-info/livecams']};
+const C=[
+['anton','St. Anton','8 uur 36, 881 km',4,5,5,'Thuisbasis van de MooserWirt, waar de dj om half vier begint en je daarna nog naar beneden moet skiën. Ons stemadvies: een helm.','305 km piste tot 2.811 m. Het dorp ligt laag, dus de laatste afdaling is ’s middags pap.'],
+['ischgl','Ischgl','9 uur 05, 915 km',5,5,5,'De beste leerling van de klas, en dat weet Ischgl zelf ook. Overdag rood en zwart, daarna de Kuhstall in.','239 km piste, 90% boven de 2.000 m. Lees voor het stemmen wel even de prijslijst.'],
+['tux','Tux','9 uur 15, 966 km',5,4,4,'Gletsjer in de ochtend, Hexenkessel in de middag. Wie hier geen sneeuw vindt, staat in de sauna.','206 km piste tot 3.250 m. Kleine dorpen, dus na de Hexenkessel ben je snel uitgekozen.'],
+['solden','Sölden','9 uur 15, 892 km',5,5,4,'Twee gletsjers en een dorp dat pas gaat slapen als de liften weer opengaan. Geschikt voor mensen met uithoudingsvermogen.','144 km piste tot 3.340 m. Ongeveer de helft is blauw.'],
+['ober','Obertauern','9 uur 36, 1.018 km',5,4,3,'Hier valt ruim acht meter sneeuw per jaar, dus je graaft ’s ochtends eerst je ski’s uit. In de Lürzer Alm merk je daar niets van.','100 km piste tot 2.313 m, waarvan 4 km zwart. Voor snelle skiërs aan de kleine kant.'],
+['konig','Königsleiten','9 uur 21, 972 km',4,3,4,'De laatkomer op het stembiljet. Chalet aan de piste, zon op het terras en Gerlos op een kwartier voor als het uit de hand moet lopen.','150 km piste tot 2.500 m, bijna 60% rood. In het dorp zelf is het rustiger.'],
+['warth','Warth','8 uur 39, 857 km',5,2,4,'Tweehonderd inwoners, elf meter sneeuw. Hier hoor je de après-ski van de buren niet, want er zijn bijna geen buren.','305 km piste via Lech, tot 2.811 m. Direct aan huis 62 km.'],
+['fiss','Fiss-Ladis','9 uur 05, 884 km',4,3,4,'De oude bekende. Zon op het plateau, rode pistes voor de deur en een Hexenalm waar ook kleuters meedansen.','214 km piste tot 2.828 m, ruim de helft rood. Zonnig, dus ’s middags zacht.'],
+['saal','Saalbach','9 uur 35, 975 km',3,5,4,'De titelverdediger, want hier hebben we al een optie. Geweldig feest, maar eind maart ski je na de lunch mogelijk door de slush puppy.','270 km piste tot 2.096 m. Hoger dan dat kom je hier niet.']];
+const melt={5:1979,4:2019,3:2033},ids=C.map(c=>c[0]),name=i=>C.find(c=>c[0]===i)[1];
+const D={
+anton:{h:'st-anton',r:[3.8,187],o:'Groot, sportief en berucht om de laatste honderden meters. Je skiet via Zürs door naar Lech, of blijft hangen rond de Galzig en de Rendl. Het gebied is het leukst als je rood en zwart aandurft: bezoekers waarschuwen dat blauw hier aanvoelt als rood.',
+s:['Er valt veel sneeuw en de pistes gaan tot 2.811 meter. Rond het dorp liggen ze wel in de zon, op zo’n 1.300 meter. Eind maart wordt het daar in de middag zacht, vandaar één punt eraf.','De MooserWirt en de Krazy Kanguruh liggen allebei aan de piste. De dj draait van half vier tot acht, daarna ski je naar huis.','305 kilometer, waarvan 123 rood en 51 zwart, plus veel ruimte buiten de piste. Reken op vlakke stukken tussen de deelgebieden.'],
+v:[['Snowboarder, met vrienden','december 2026',2.5,'Na zware sneeuwval bleven veel liften dicht, waardoor het gebied klein aanvoelde. De après-ski en de gezelligheid kregen wel de volle vijf sterren.'],['Skiër, met partner','april 2026',2.5,'Heerlijk voor ervaren skiërs die ook naast de piste willen. Op de piste vielen de vlakke verbindingen tegen. Het internationale publiek maakte de sfeer juist prettig.'],['Skiër, met familie','januari 2026',3.5,'Groot, sneeuwzeker en gezellig, en een terugkeer waard. Minpunten: lang liften naar Lech, weinig hutten langs de piste en pittige blauwe afdalingen.'],['Bezoeker, voor de derde keer','maart 2025',3,'Top voor kilometers en poeder. De pistes rond het dorp worden door zon en drukte snel papperig.']]},
+ischgl:{h:'ischgl',r:[4.2,220],o:'Een compact, hoog gebied dat doorloopt tot in het Zwitserse Samnaun. Bijna alles ligt boven de 2.000 meter en de liften zijn modern. Beneden wacht een dorp dat leeft van de nacht.',
+s:['90 procent van de pistes ligt boven de 2.000 meter en het seizoen loopt tot 2 mei. Eind maart is hier geen spannende datum.','Van de Kuhstall tot kleine hutten, er is keuze genoeg. Een bezoeker vond het begin april wel rustiger dan verwacht.','239 kilometer, waarvan 140 rood. Je kunt eindeloos combineren, al is het voor heel lange tochten wat compact.'],
+v:[['Skiër, met vrienden','februari 2025',4,'Iets uitdagender dan gemiddeld, met toch voor ieder niveau wat. Boven nauwelijks wachttijd. In het dorp vind je zowel champagne als kleine, gezellige hutten.'],['Skiër, met familie','april 2023',4,'Een hele week perfecte omstandigheden in de lente. Wel aan de prijs, met drukke restaurants. De beroemde après-ski viel in april wat tegen.'],['Skiër','maart 2023',5,'’s Ochtends een kwartier in de rij voor de gondel, daarna nergens meer. Veel fijne blauwe en rode pistes om eindeloos te combineren.'],['Skiër, met familie','december 2024',4,'Goede voorzieningen en prachtige pistes. Niet de meest idyllische plek, wel een heel goede om te skiën.']]},
+tux:{h:'tux',r:[3.6,35],o:'Een rij kleine dorpen in een zijdal van het Zillertal, met achterin de Hintertuxer Gletscher. Overdag kies je tussen de gletsjer en de rustige rode pistes van Eggalm en Rastkogel. De skibus verbindt de dorpen.',
+s:['De gletsjer gaat tot 3.250 meter en is het hele jaar open. Lagere pistes worden in de lente ’s middags zacht, dan pak je de bus omhoog.','De Hexenkessel in Vorderlanersbach en de Hohenhaus Tenne bij de gletsjer zijn de toppers. Daarbuiten is het rustig, dus vier punten.','206 kilometer in het hele gebied, de helft rood. De delen sluiten niet allemaal op elkaar aan, en op de gletsjer zijn veel sleepliften.'],
+v:[['Snowboarder, met vrienden','februari 2024',4,'Mooie rode afdalingen en veel rust op de Eggalm. In Lanersbach stelt de après-ski weinig voor, in de Hexenkessel is het één groot feest.'],['Skiër, over eind maart','november 2020',5,'Tot een uur of een strakke pistes, daarna wat slush. De gletsjer vlakbij maakt het compleet, en er rijdt een nachtbus naar het feest.'],['Skiër, met vrienden','april 2019',4,'Op de gletsjer bleven de pistes de hele dag goed. Richting Mayrhofen ligt het lager en wordt het in de lente sneller pap.'],['Skiër, met vrienden','februari 2019',2,'Kleine, rustige dorpen. Wie niet gaat om te skiën, heeft er weinig te zoeken.']]},
+solden:{h:'solden',r:[4.0,173],o:'Drie bergen en twee gletsjers boven een langgerekt dorp in het Ötztal. De pistes zijn breed en hoog. Het dorp zelf wint geen schoonheidsprijs, maar slaapt weinig.',
+s:['Pistes tot 3.340 meter en twee gletsjers als vangnet. Een bezoeker had rond Pasen nog geweldige sneeuw, alleen het laatste stuk naar het dal was pap.','Grote tenten, luide muziek en een publiek met veel vriendengroepen. Meer feest dan knusheid.','144 kilometer, ongeveer half blauw. Brede pistes om lekker te laten lopen, voor steil werk is er minder keus dan in Ischgl of St. Anton.'],
+v:[['Skiër, met vrienden','april 2026',4,'Rond Pasen fantastische pistes. De Giggijoch bleef goed tot een uur of twee, daarna de gletsjer op. Beneden was het slush en het dorp mist karakter.'],['Skiër, met een dagpas','februari 2025',2,'De gletsjers waren top, de rest viel tegen: een dure dagpas, een lange rij bij de verbindingslift en een drukke dalafdaling.'],['Skiër, met familie','februari 2024',5,'Er zijn grotere gebieden, maar deze vaste gast kiest toch steeds weer voor Sölden vanwege de vele mogelijkheden.'],['Skiër, met familie','januari 2024',3,'Een leuke skiweek. De hoofdstraat voelt niet echt gezellig, al verwacht deze bezoeker dat een vriendengroep zich er prima vermaakt.']]},
+ober:{h:'obertauern',r:[4.2,86],o:'Een dorp op een bergpas, met de pistes er in een kring omheen. Je skiet de Tauernrunde zonder een bus te zien en stapt vaak vanaf de piste zo je hotel in. Klein, hoog en gemoedelijk.',
+s:['Er valt ruim acht meter sneeuw per jaar en het dorp zelf ligt al op ruim 1.700 meter. Een bezoeker had hier zelfs op 21 april de hele dag goede pistes.','De Edelweissalm op de berg en de Lürzer Alm in het dorp. Gezellig en iets minder wild dan St. Anton of Ischgl.','100 kilometer, waarvan 4 zwart. De afdalingen zijn vrij kort. Een snelle skiër ziet alles in een of twee dagen.'],
+v:[['Skiër, met vrienden','december 2022',5,'Komt er al twintig jaar terug om de gemoedelijke sfeer, de hutten en de après-ski in de zon. In vakanties wordt het snel druk.'],['Skiër, met vrienden','februari 2022',5,'Leuk dorp waar genoeg te doen is, met gevarieerde en perfect onderhouden pistes. Wel gericht op de ruimere portemonnee.'],['Skiër, met partner','januari 2020',3,'Korte afdalingen, veel kruisingen en die week ook nog ijzige pistes. Vond het wat overgewaardeerd.'],['Skiër, over 21 april','mei 2019',4,'Alle pistes in één dag gedaan. De sneeuw bleef ondanks de warmte de hele dag goed. De Lürzer Alm was zo laat in het seizoen al uitgestorven.']]},
+konig:{h:'konigsleiten',r:[3.8,292],m:' voor de hele Zillertal Arena',o:'Een zonnig chaletdorp op 1.600 meter, het hoogste van de Zillertal Arena. Je klikt vaak vlak bij de deur je ski’s aan en skiet via Gerlos door tot boven Zell am Ziller. Voor een fijn huis aan de piste is dit een sterke kandidaat.',
+s:['Dorp op 1.600 meter, pistes tot 2.500 meter en open tot 11 april. Het dorp ligt op het zuiden, dus reken eind maart ’s middags op zachtere sneeuw.','In het dorp heb je onder meer de Hannes’Alm. Voor het echte feest moet je naar Gerlos, een kwartier rijden verderop.','150 kilometer, waarvan bijna 60 procent rood. Mooi voor lange dagtochten, met 15 kilometer zwart voor wie steiler wil.'],
+v:[['Snowboarder, met vrienden','maart 2026',4,'Gevarieerd gebied met uitdagende rode pistes. Lager op de berg werd de sneeuw snel pap. De tocht van Zell naar Königsleiten en terug kost een hele dag.'],['Skiër, met vrienden','januari 2022',4,'Vooral fan van Hochkrimml naast Königsleiten: breed en vroeg en laat op de dag rustig. Minder après-ski, dus een keer de taxi naar Gerlos of een feest in je huisje.'],['Skiër, met vrienden','januari 2023',5,'Superleuk gebied om met vrienden heen te gaan. Koos zelf voor Gerlos en vindt Königsleiten meer iets voor gezinnen.'],['Met vrienden, verbleef in Gerlos','maart 2023',1,'De pistes waren leuk en afwisselend, maar de après-ski in Gerlos vond deze bezoeker ordinair.']]},
+warth:{h:'warth',r:[4.0,58],o:'Een piepklein dorp aan de achterkant van de Arlberg, met tweehonderd inwoners en bergen sneeuw. Je skiet via Lech het grootste skigebied van Oostenrijk in en slaapt vaak pal aan de piste.',
+s:['Gemiddeld valt er elf meter sneeuw per winter en veel pistes liggen op het noorden. Een bezoeker had in februari bij 10 tot 15 graden nog prima pistes.','Een paar gezellige adressen, zoals de Skihütte Steffisalp. Grote tenten zijn er niet en vanaf een uur of drie wordt het al stil.','62 kilometer direct aan huis en 305 in heel Ski Arlberg. De eigen pistes zijn vrij kort en hebben vlakke stukken. St. Anton en terug is een lange dag.'],
+v:[['Skiër, met familie','februari 2026',5,'Prachtig gebied dat ook in de warmte goed bleef door de ligging op het noorden. Goed niveau op de piste, te lastig voor beginners.'],['Skiër, met familie','maart 2025',3.5,'Voor de derde keer vijf nachten geweest. Sneeuwzeker en rustig, met korte pistes en een paar pittige zwarte. Een dagje Lech is goed te doen.'],['Snowboarder, met familie','maart 2023',2,'Perfecte sneeuw en uitzichten als op een kerstkaart. De korte pistes met vlakke en oplopende stukken vielen tegen, net als de prijs van de skipas.'],['Bezoeker in de lente','juni 2022',4,'’s Ochtends hard, ’s middags zwaar. Leuk voor een of twee dagen, voor langer raadt deze bezoeker de skipas voor heel Ski Arlberg aan.']]},
+fiss:{h:'fiss-ladis',r:[4.3,309],m:' voor heel Serfaus-Fiss-Ladis',o:'Serfaus, Fiss en Ladis liggen samen op een zonnig plateau boven het Inntal. Het gebied is groot, goed georganiseerd en geliefd bij gezinnen. Fiss ligt in het midden, met de liften vanuit het dorp.',
+s:['Pistes tot 2.828 meter en open tot 11 april. Het is wel een zonnig gebied zonder gletsjer, dus lager op de berg wordt het ’s middags zacht.','Gezellig zonder gekte, met de Hexenalm als bekendste plek. Slaap op loopafstand, want de skibus stopt vroeg.','214 kilometer inclusief skiroutes, waarvan 112 rood. Bezoekers noemen het rood hier echt rood.'],
+v:[['Snowboarder, met familie','maart 2025',2.5,'Mooie pistes, maar in de middag waren ze eind maart in slechte staat. Prijzig, en voor avondskiën betaal je extra.'],['Skiër, met familie','februari 2026',5,'De dorpen hielden hun eigen karakter en er komen steeds nieuwe liften bij. Vriendelijke medewerkers en voor ieder wat wils.'],['Skiër, met familie','februari 2026',2,'Erg gezellige après-ski in Fiss, maar in de vakantie veel te druk. De skibus rijdt na vijven niet meer, dus dan loop je of neem je een taxi.'],['Skiër, met vrienden','oktober 2025',2,'Uitstekende liften en een paar leuke zwarte pistes. Vond het verder duur en kleiner aanvoelen dan de kilometers beloven.']]},
+saal:{h:'saalbach',r:[4.0,200],o:'Het Skicircus verbindt Saalbach, Hinterglemm, Leogang en Fieberbrunn tot één grote ronde. Moderne liften, eindeloos veel hutten en een reputatie die ze elke middag waarmaken. Als het koud blijft, is dit een topgebied.',
+s:['Hoger dan 2.096 meter kom je niet en veel pistes liggen op het zuiden. De liften draaien tot 4 april, maar reken na de lunch op zachte sneeuw.','Hinterhag Alm, Goaßstall en meer. Volgens bezoekers is er in Saalbach meer te doen dan in Hinterglemm, en komt er een luidruchtig publiek op af.','270 kilometer met snelle liften, ideaal voor lange tochten. Het is er vaak druk, en dat merk je aan de pistes.'],
+v:[['Skiër, met familie','januari 2026',3,'Groot, met snelle liften, goede hutten en top après-ski. Komt toch niet terug vanwege de drukte en de vele dronken groepen op de piste.'],['Skiër, met vrienden','maart 2024',1.5,'Verbleef in Fieberbrunn en vond de verbinding met de rest omslachtig. De lage ligging maakt de sneeuw onzeker. De après-ski was wel leuk.'],['Skiër, met familie','februari 2024',4,'Heel mooi gebied met nauwelijks wachttijden, zelfs in de drukste week. Onderaan de pistes was het opletten geblazen.'],['Skiër, met vrienden','maart 2023',4,'Prachtig skigebied met normale prijzen. In Hinterglemm was na de Goaßstall weinig après-ski meer te vinden.']]}};
+let cur=null,tab=document.title;
+let S={who:'',v:{},a:[]};
+const mine=()=>S.v[S.who]||[];
+const tri=(n,t)=>`<div><dt>${t}</dt><dd role="img" aria-label="${n} van 5">${[1,2,3,4,5].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</dd></div>`;
+$('who').innerHTML=J.map(j=>`<button data-j="${j}" id="j-${j}">${j}</button>`).join('');
+$('cards').innerHTML=C.map(c=>`<article class="t" id="t-${c[0]}"><div class="im"><img src="${c[0]}.jpg" alt="${alt[c[0]]}"><img class="stk" data-f="ski-${wie[c[0]]}" alt=""><div><h3 style="font-variation-settings:'YEAR' ${melt[c[3]]}">${c[1]}</h3><p>${c[2]}</p></div></div><div class="bd"><p>${c[6]}</p><dl>${tri(c[3],'Sneeuw')}${tri(c[4],'Après-ski')}${tri(c[5],'Skiën')}</dl><p class="ft">${c[7]}</p><p class="ln"><a href="#${D[c[0]].h}" aria-label="Meer lezen over ${c[1]}">Meer lezen over dit gebied</a></p><button id="b-${c[0]}" data-c="${c[0]}"></button></div></article>`).join('');
+const draw=note=>{const m=mine(),l=3-m.length;
+J.forEach(j=>$('j-'+j).setAttribute('aria-pressed',j===S.who));
+C.forEach(c=>{const on=m.includes(c[0]),b=$('b-'+c[0]);$('t-'+c[0]).classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'Gekozen':'Stem op '+c[1]});
+if(cur){const on=m.includes(cur),b=$('b-det');b.setAttribute('aria-pressed',on);b.textContent=on?'Gekozen door '+S.who:'Stem op '+name(cur)}
+$('pt').innerHTML=[0,1,2].map(k=>`<i class="${k<m.length?'on':''}"></i>`).join('');
+$('st').textContent=note||(l?`${S.who}, je hebt nog ${l} ${l===1?'stem':'stemmen'}`:`${S.who}, je stemmen zijn opgeslagen`);
+$('board').innerHTML=C.map(c=>[c[1],J.filter(j=>(S.v[j]||[]).includes(c[0]))]).sort((a,b)=>b[1].length-a[1].length).map(([n,w])=>`<div class="row"><span>${n}</span><div class="sl" role="img" aria-label="${w.length} van 4 stemmen">${[0,1,2,3].map(k=>`<span class="${w[k]?'v':''}">${w[k]||''}</span>`).join('')}</div></div>`).join('');if(cur)huizen()};
+$('who').onclick=e=>{const j=e.target.dataset.j;if(j){ik(j);draw()}};
+const kies=e=>{const c=e.target.dataset.c;if(!c)return;const m=[...mine()],k=m.indexOf(c);
+if(k>=0)m.splice(k,1);else if(m.length<3)m.push(c);else return draw('Je stemmen zijn op. Haal er eerst een weg.');
+const w=S.who;S.v[w]=m;draw();roep('skies_stem',{p_naam:w,p_gebieden:m})};
+$('cards').onclick=kies;$('det').onclick=e=>{kies(e);huisklik(e)};$('det').onsubmit=e=>voegtoe(e);
+const nl=n=>String(n).replace('.',',');
+const route=first=>{const c=C.find(c=>'#'+D[c[0]].h===location.hash),old=cur;cur=c?c[0]:null;
+$('home').hidden=$('kop').hidden=!!c;$('det').hidden=!c;
+if(!c){$('det').innerHTML='';document.title=tab;draw();if(old)$('t-'+old).scrollIntoView({behavior:'instant',block:'center'});return}
+const d=D[c[0]],k=C.indexOf(c),p=C[(k+C.length-1)%C.length],n=C[(k+1)%C.length],u=link[c[0]];document.title=c[1]+' in De Skieswijzer';
+$('det').innerHTML=`<a class="back" href="#gebieden">Terug naar alle gebieden</a>
+<div class="big"><img src="${c[0]}.jpg" alt="${alt[c[0]]}"><div><h1 tabindex="-1" id="dt" style="font-variation-settings:'YEAR' ${melt[c[3]]}">${c[1]}</h1><p>${c[2]} vanaf Gorinchem</p></div></div>
+<div class="in"><p>${d.o}</p><div><button id="b-det" data-c="${c[0]}"></button><a href="${u[1]}" target="_blank" rel="noopener">Bekijk de webcams</a></div></div>
+<section class="sec"><h2>Onze scores</h2><div class="du">${['Sneeuw','Après-ski','Skiën'].map((t,i)=>`<div><h3>${t}</h3><span class="tr" role="img" aria-label="${c[3+i]} van 5">${[1,2,3,4,5].map(x=>`<i class="${x<=c[3+i]?'on':''}"></i>`).join('')}</span><p>${d.s[i]}</p></div>`).join('')}</div></section>
+<section class="sec" id="slapen"><h2>Slapen in ${c[1]}</h2><ul class="hz" id="hz"></ul>
+<form class="fm" id="fm" novalidate><label>Link<input id="f-url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Plak hier de link"></label><label>Totaalprijs voor 4 personen<input id="f-prijs" inputmode="decimal" autocomplete="off" placeholder="1250"></label><button>Voeg toe</button><p id="f-st" role="status"></p></form></section>
+<section class="sec"><h2>Het gebied op de kaart</h2><figure class="mp"><img src="kaart-${c[0]}.jpg" alt="Kaart met pistes en liften rond ${c[1]}"><figcaption>Gekleurde vlakken en lijnen zijn pistes in blauw, rood en zwart, dunne zwarte lijnen zijn liften. ${c[0]==='tux'?'Dit is de gletsjer, Eggalm en Rastkogel liggen verder naar het noorden. ':c[0]==='anton'?'Lech ligt net buiten beeld, boven Zürs. ':c[0]==='warth'?'Onderaan zie je Lech, St. Anton ligt verder naar het zuiden. ':c[0]==='konig'?'Zell am Ziller ligt verder naar links, buiten beeld. ':c[0]==='saal'?'Fieberbrunn valt linksboven grotendeels buiten beeld. ':''}Kaart: <a href="https://www.opensnowmap.org/" target="_blank" rel="noopener">OpenSnowMap</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bijdragers</a>.</figcaption></figure></section>
+<section class="sec"><h2>Wat bezoekers zeggen</h2><p class="avg">Gemiddeld ${nl(d.r[0].toFixed(1))} van 5 op wintersport.nl, uit ${d.r[1]} reviews${d.m||''}</p><ul class="rv">${d.v.map(v=>`<li><b>${nl(v[2])} van 5</b><span>${v[0]}, ${v[1]}</span><p>${v[3]}</p></li>`).join('')}</ul>
+<p class="src">Echte reviews, door ons kort samengevat. <a href="${u[0]}/ervaringen" target="_blank" rel="noopener">Lees ze voluit op wintersport.nl</a>.</p></section>
+<nav class="nx" aria-label="Andere gebieden"><a href="#${D[p[0]].h}">Vorige: ${p[1]}</a><a href="#${D[n[0]].h}">Volgende: ${n[1]}</a></nav>`;
+draw();scrollTo({top:0,behavior:'instant'});if(!first)$('dt').focus({preventScroll:true})};
+addEventListener('hashchange',()=>route());
+const bew=(k,v)=>{try{if(v===undefined)return localStorage.getItem('skies-'+k);localStorage.setItem('skies-'+k,v)}catch(e){return null}};
+const ik=j=>{S.who=j;bew('wie',j)};
+const esc=t=>String(t).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
+let code='',open=false,rij=Promise.resolve(),bezig=0,weg=null;
+const neem=d=>{S.v=d.stemmen||{};S.a=d.accos||[]};
+const vraag=async(f,p={})=>{const a=await fetch(SUPABASE.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SUPABASE.key,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,...p}),signal:AbortSignal.timeout(12000)});
+if(!a.ok)throw Error((await a.json().catch(()=>({}))).message||a.status);return a.json()};
+const roep=(f,p)=>{bezig++;const t=rij.then(async()=>{let d,ok=true;try{d=await vraag(f,p)}catch(e){ok=false;try{d=await vraag('skies_lees')}catch(x){}}
+bezig--;if(d&&!bezig){neem(d);draw()}if(!ok)$('st').textContent='Dat is niet opgeslagen. Probeer het nog eens.';return ok});rij=t;return t};
+const ververs=async()=>{if(!open||bezig||document.hidden)return;try{const d=await vraag('skies_lees');if(!bezig){const o=JSON.stringify([S.v,S.a]);neem(d);if(o!==JSON.stringify([S.v,S.a]))draw()}}catch(e){}};
+setInterval(ververs,20000);document.addEventListener('visibilitychange',ververs);
+const eur=n=>'€ '+Number(n).toLocaleString('nl-NL');
+const titel=u=>{try{const x=new URL(u),h=x.hostname.replace(/^www\./,'');let p=decodeURIComponent(x.pathname).split('/').filter(Boolean).pop()||'';p=p.replace(/(\.[a-z-]{2,5}){1,2}$/i,'').replace(/[-_+]+/g,' ').trim();
+return[/[a-z]{3}/i.test(p)?p[0].toUpperCase()+p.slice(1,70):h,h]}catch(e){return[u,'']}};
+const huizen=()=>{const l=S.a.filter(a=>a.gebied===cur).sort((a,b)=>a.prijs-b.prijs);
+$('hz').innerHTML=l.map(a=>{const[t,h]=titel(a.url);return`<li><div><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a><span>${esc(h)}, gevonden door ${esc(a.door)}</span></div><strong>${eur(a.prijs)}<span>${eur(Math.round(a.prijs/4))} per persoon</span></strong>${weg===a.id?`<div class="vr"><p>Weet je zeker dat je deze wilt verwijderen?</p><button class="ja" data-ja="${a.id}">Ja, verwijder</button><button data-nee="1">Nee, laat staan</button></div>`:`<button data-weg="${a.id}" aria-label="Verwijder ${esc(t)}">Verwijder</button>`}</li>`}).join('')||'<li class="leeg">Nog niets gevonden. Plak hieronder de eerste link.</li>'};
+const huisklik=e=>{const d=e.target.dataset;if(d.weg){weg=d.weg;huizen();document.querySelector('[data-nee]').focus()}else if(d.nee){const i=weg;weg=null;huizen();document.querySelector(`[data-weg="${i}"]`)?.focus()}
+else if(d.ja){weg=null;S.a=S.a.filter(a=>a.id!==d.ja);huizen();roep('skies_acco_weg',{p_id:d.ja}).then(ok=>{if($('f-st'))$('f-st').textContent=ok?'Verwijderd.':'Verwijderen lukte niet. Probeer het nog eens.'})}};
+const prijs=t=>{const m=t.replace(/[€\s]/g,'').replace(/,-+$/,'').match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,](\d{1,2}))?$/);return m?Math.round(+(m[1].replace(/\./g,'')+'.'+(m[2]||0))):0};
+const voegtoe=async e=>{e.preventDefault();const g=cur,n=t=>{if(cur===g)$('f-st').textContent=t};let u=$('f-url').value.trim(),p=prijs($('f-prijs').value);
+u=(u.match(/https?:\/\/\S+/i)||[u])[0];if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
+try{const x=new URL(u);if(!x.hostname.includes('.'))throw 0;u=x.href}catch(x){n('Dit lijkt geen link. Kopieer hem uit de adresbalk en plak hem hier.');return $('f-url').focus()}
+if(!p||p>99999){n('Vul de totaalprijs in hele euro’s in, bijvoorbeeld 1250.');return $('f-prijs').focus()}
+const b=e.target.querySelector('button');b.disabled=true;n('Bezig met opslaan');
+const ok=await roep('skies_acco_erbij',{p_gebied:g,p_url:u,p_prijs:p,p_door:S.who});b.disabled=false;
+if(ok&&cur===g){$('f-url').value=$('f-prijs').value=''}n(ok?'Toegevoegd.':'Opslaan lukte niet. Probeer het nog eens.')};
+const fotos=async()=>{const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:300000,salt:new TextEncoder().encode('skieswijzer-2027')},await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+await Promise.all(['groep','voet','ski-a','ski-b','ski-c','ski-d'].map(async n=>{const r=await fetch(n+'.bin');if(!r.ok)return;const b=await r.arrayBuffer(),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)),u=URL.createObjectURL(new Blob([d],{type:n[0]==='s'?'image/webp':'image/jpeg'}));document.querySelectorAll(`[data-f="${n}"]`).forEach(i=>i.src=u)}))};
+const zeg=t=>$('p-st').textContent=t;
+const binnen=()=>{open=true;document.body.classList.remove('dicht');route(true)};
+const klop=async c=>{code=c.trim().toLowerCase();if(!code)return;zeg('Even je stempas controleren');
+if(!SUPABASE.url||!SUPABASE.key)return zeg('De database is nog niet gekoppeld. Vul config.js in.');
+try{neem(await vraag('skies_lees'))}catch(e){return zeg(/code/.test(e.message)?'Deze code klopt niet. Kijk nog even in de groepsapp.':'Het stembureau is even niet bereikbaar. Probeer het straks nog eens.')}
+bew('code',code);fotos().catch(()=>{});zeg('');const w=bew('wie');if(J.includes(w)){S.who=w;return binnen()}$('p-form').hidden=true;$('wieben').hidden=false};
+$('keus').innerHTML=J.map(j=>`<button data-j="${j}">${j}</button>`).join('');
+$('keus').onclick=e=>{const j=e.target.dataset.j;if(j){ik(j);binnen()}};
+$('p-form').onsubmit=e=>{e.preventDefault();klop($('p-code').value)};
+$('copy').onclick=async()=>{const u=location.href.split('#')[0]+'#code='+code;try{await navigator.clipboard.writeText(u);draw('Gekopieerd. Plak hem in de groepsapp.')}catch(e){prompt('Kopieer deze link:',u)}};
+const uit=location.hash.match(/^#code=([a-z0-9-]+)/i);addEventListener('hashchange',()=>{if(/^#code=/i.test(location.hash))location.reload()});if(uit)history.replaceState(null,'',location.pathname);
+klop(uit?uit[1]:bew('code')||'');
+}
+</script></body></html>
